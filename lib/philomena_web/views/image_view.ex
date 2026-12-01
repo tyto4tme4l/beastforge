@@ -52,7 +52,7 @@ defmodule PhilomenaWeb.ImageView do
     Thumbnailer.thumbnail_versions()
     |> Map.new(fn {name, {width, height}} ->
       cond do
-        image.image_mime_type == "video/webm" and name in [:large, :tall, :medium] ->
+        (image.image_mime_type == "video/webm" or (image.image_mime_type == "image/webp" and image.image_is_animated)) and name in [:large, :tall, :medium] ->
           {name, thumb_url(image, show_hidden, :full)}
 
         image.image_width > width or image.image_height > height ->
@@ -70,7 +70,7 @@ defmodule PhilomenaWeb.ImageView do
     Thumbnailer.thumbnail_versions()
     |> Map.new(fn {name, {width, height}} ->
       cond do
-        image.image_mime_type == "video/webm" and name in [:large, :tall, :medium] ->
+        (image.image_mime_type == "video/webm" or (image.image_mime_type == "image/webp" and image.image_is_animated)) and name in [:large, :tall, :medium] ->
           {name, :full}
 
         image.image_width > width or image.image_height > height ->
@@ -114,7 +114,7 @@ defmodule PhilomenaWeb.ImageView do
     {max_w, max_h} = Thumbnailer.thumbnail_versions()[name]
 
     cond do
-      image.image_mime_type == "video/webm" and name in [:large, :tall, :medium] ->
+      (image.image_mime_type == "video/webm" or (image.image_mime_type == "image/webp" and image.image_is_animated)) and name in [:large, :tall, :medium] ->
         {thumb_url(image, show_hidden, :full), {w, h}}
 
       w > max_w or h > max_h ->
@@ -140,7 +140,7 @@ defmodule PhilomenaWeb.ImageView do
       image.image_format
       |> to_string()
       |> String.downcase()
-      |> thumb_format(name, false)
+      |> thumb_format(name, false, Map.get(image, :webp_thumbs, false))
 
     id_fragment =
       if deleted and show_hidden do
@@ -163,7 +163,7 @@ defmodule PhilomenaWeb.ImageView do
       image.image_format
       |> to_string()
       |> String.downcase()
-      |> thumb_format(nil, download)
+      |> thumb_format(nil, download, false)
 
     "#{root}/#{view}/#{year}/#{month}/#{day}/#{filename}.#{format}"
   end
@@ -212,7 +212,9 @@ defmodule PhilomenaWeb.ImageView do
       width: image.image_width,
       height: image.image_height,
       aspect_ratio: image.image_aspect_ratio,
-      size: size
+      size: size,
+      mime_type: image.image_mime_type,
+      animated: (if image.image_is_animated, do: "true", else: "false")
     ]
   end
 
@@ -285,9 +287,10 @@ defmodule PhilomenaWeb.ImageView do
     end
   end
 
-  defp thumb_format("svg", _name, false), do: "png"
-  defp thumb_format(_, :rendered, _download), do: "png"
-  defp thumb_format(format, _name, _download), do: format
+  defp thumb_format("svg", _name, false, _webp_thumbs), do: "png"
+  defp thumb_format(_, :rendered, _download, _webp_thumbs), do: "png"
+  defp thumb_format("png", name, false, true) when name not in [nil, :full], do: "webp"
+  defp thumb_format(format, _name, _download, _webp_thumbs), do: format
 
   def image_filter_data(image) do
     %{

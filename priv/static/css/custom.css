@@ -215,3 +215,9 @@ input.video-zoom-checkbox:checked ~ .image-target video {
     display: inline-block !important;
     border-radius: 4px;
 }
+
+/* Fix empty Column 1 gap on Page 2+ of galleries when boundary item is hidden */
+.js-sortable-has-prev:not(.editing) .media-box:nth-child(2) {
+  grid-row: 1 / 1;
+  grid-column: 1 / 1;
+}

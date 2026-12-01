@@ -62,6 +62,9 @@ export function showThumb(img: HTMLDivElement) {
   if (uris[size].indexOf('.webm') !== -1) {
     overlay.classList.remove('hidden');
     overlay.innerHTML = 'WebM';
+  } else if (img.dataset.animated === 'true' && uris[size].indexOf('.webp') !== -1) {
+    overlay.classList.remove('hidden');
+    overlay.innerHTML = 'WebP';
   } else {
     overlay.classList.add('hidden');
   }

@@ -28,6 +28,8 @@
       .media-box__overlay.js-spoiler-info-overlay
         = if @image.image_mime_type == "video/webm" do
           | WebM
+        = if @image.image_mime_type == "image/webp" and @image.image_is_animated do
+          | WebP
 
       a href=link title=hover_text
         picture

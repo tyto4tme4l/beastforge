@@ -72,34 +72,48 @@ defmodule PhilomenaMedia.Processors.Png do
     optimized
   end
 
-  defp scale(file, animated?, {thumb_name, {width, height}}) do
+  defp scale(file, true = _animated?, {thumb_name, {width, height}}) do
     scaled = Briefly.create!(extname: ".png")
 
     scale_filter =
       "scale=w=#{width}:h=#{height}:force_original_aspect_ratio=decrease,format=rgb32"
 
     {_output, 0} =
-      if animated? do
-        Remote.cmd("ffmpeg", [
-          "-loglevel",
-          "0",
-          "-y",
-          "-i",
-          file,
-          "-plays",
-          "0",
-          "-vf",
-          scale_filter,
-          "-f",
-          "apng",
-          scaled
-        ])
-      else
-        Remote.cmd("ffmpeg", ["-loglevel", "0", "-y", "-i", file, "-vf", scale_filter, scaled])
-      end
+      Remote.cmd("ffmpeg", [
+        "-loglevel",
+        "0",
+        "-y",
+        "-i",
+        file,
+        "-plays",
+        "0",
+        "-vf",
+        scale_filter,
+        "-f",
+        "apng",
+        scaled
+      ])
 
     Remote.cmd("optipng", ["-i0", "-o1", "-quiet", "-clobber", scaled])
 
     [{:copy, scaled, "#{thumb_name}.png"}]
+  end
+
+  defp scale(file, _animated?, {thumb_name, {width, height}}) do
+    scaled = Briefly.create!(extname: ".webp")
+
+    {_output, 0} =
+      Remote.cmd("magick", [
+        file,
+        "-thumbnail",
+        "#{width}x#{height}>",
+        "-quality",
+        "90",
+        "-define",
+        "webp:method=4",
+        scaled
+      ])
+
+    [{:copy, scaled, "#{thumb_name}.webp"}]
   end
 end

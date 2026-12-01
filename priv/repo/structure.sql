@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict mV2nG009rAPLUSWlWxFkLuI0MUFmCN2hfd4at0FIQyUFSfPzjocCnzKMgEEpHmy
+\restrict nDgBOtYnyzfq453lbG4BxhwcLNa13MJXbsPI6voAxfxASta0tPGNtiNv8oAzavN
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.6
@@ -1030,7 +1030,8 @@ CREATE TABLE public.images (
     legacy_upvotes integer,
     legacy_downvotes integer,
     legacy_faves integer,
-    legacy_source character varying(255)
+    legacy_source character varying(255),
+    webp_thumbs boolean DEFAULT false NOT NULL
 );
 
 
@@ -5930,7 +5931,7 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict mV2nG009rAPLUSWlWxFkLuI0MUFmCN2hfd4at0FIQyUFSfPzjocCnzKMgEEpHmy
+\unrestrict nDgBOtYnyzfq453lbG4BxhwcLNa13MJXbsPI6voAxfxASta0tPGNtiNv8oAzavN
 
 INSERT INTO public."schema_migrations" (version) VALUES (20200503002523);
 INSERT INTO public."schema_migrations" (version) VALUES (20200607000511);
@@ -5975,3 +5976,4 @@ INSERT INTO public."schema_migrations" (version) VALUES (20260719123610);
 INSERT INTO public."schema_migrations" (version) VALUES (20260719123611);
 INSERT INTO public."schema_migrations" (version) VALUES (20261119174532);
 INSERT INTO public."schema_migrations" (version) VALUES (20261119223855);
+INSERT INTO public."schema_migrations" (version) VALUES (20261129221422);

@@ -79,6 +79,7 @@ defmodule Philomena.Images.Image do
     field :comments_count, :integer, default: 0
     field :processed, :boolean, default: false
     field :thumbnails_generated, :boolean, default: false
+    field :webp_thumbs, :boolean, default: false
     field :duplication_checked, :boolean, default: false
     field :hidden_from_users, :boolean, default: false
     field :tag_editing_allowed, :boolean, default: true
@@ -166,7 +167,7 @@ defmodule Philomena.Images.Image do
     |> validate_length(:image_name, max: 255, count: :bytes)
     |> validate_inclusion(
       :image_mime_type,
-      ~W(image/gif image/jpeg image/png image/svg+xml video/webm),
+      ~W(image/gif image/jpeg image/png image/svg+xml image/webp video/webm),
       message: "(#{attrs["image_mime_type"]}) is invalid"
     )
     |> check_dimensions()
@@ -247,7 +248,8 @@ defmodule Philomena.Images.Image do
       :image_size,
       :image_width,
       :image_height,
-      :image_aspect_ratio
+      :image_aspect_ratio,
+      :webp_thumbs
     ])
     |> change(thumbnails_generated: true, duplication_checked: true)
   end
@@ -259,7 +261,8 @@ defmodule Philomena.Images.Image do
       :image_size,
       :image_width,
       :image_height,
-      :image_aspect_ratio
+      :image_aspect_ratio,
+      :webp_thumbs
     ])
     |> change(processed: true)
   end

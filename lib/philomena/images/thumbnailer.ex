@@ -86,11 +86,13 @@ defmodule Philomena.Images.Thumbnailer do
     file =
       apply_edit_script(image, file, Processors.process(analysis, file, generated_sizes(image)))
 
+    webp_thumbs? = analysis.mime_type == "image/png" and not analysis.animated?
+
     generate_dupe_reports(image)
-    recompute_meta(image, file, &Image.thumbnail_changeset/2)
+    image = recompute_meta(image, file, &Image.thumbnail_changeset/2, %{"webp_thumbs" => webp_thumbs?})
 
     file = apply_edit_script(image, file, Processors.post_process(analysis, file))
-    recompute_meta(image, file, &Image.process_changeset/2)
+    recompute_meta(image, file, &Image.process_changeset/2, %{"webp_thumbs" => webp_thumbs?})
   end
 
   defp apply_edit_script(image, file, changes) do
@@ -131,19 +133,24 @@ defmodule Philomena.Images.Thumbnailer do
     end
   end
 
-  defp recompute_meta(image, file, changeset_fn) do
-    {:ok, %{dimensions: {width, height}}} = Analyzers.analyze_path(file)
+  defp recompute_meta(image, file, changeset_fn, extra_attrs \\ %{}) do
+  {:ok, %{dimensions: {width, height}}} = Analyzers.analyze_path(file)
 
-    image
-    |> changeset_fn.(%{
-      "image_sha512_hash" => Sha512.file(file),
-      "image_size" => File.stat!(file).size,
-      "image_width" => width,
-      "image_height" => height,
-      "image_aspect_ratio" => width / height
-    })
-    |> Repo.update!()
-  end
+  image
+  |> changeset_fn.(
+    Map.merge(
+      %{
+        "image_sha512_hash" => Sha512.file(file),
+        "image_size" => File.stat!(file).size,
+        "image_width" => width,
+        "image_height" => height,
+        "image_aspect_ratio" => width / height
+      },
+      extra_attrs
+    )
+  )
+  |> Repo.update!()
+end
 
   defp download_image_file(image) do
     tempfile = Briefly.create!(extname: ".#{image.image_format}")
@@ -184,6 +191,19 @@ defmodule Philomena.Images.Thumbnailer do
 
   def all_versions(image) do
     generated = Processors.versions(image.image_mime_type, generated_sizes(image))
+
+    generated =
+      cond do
+        image.image_mime_type == "image/png" and image.webp_thumbs ->
+          Enum.map(generated, &String.replace_suffix(&1, ".png", ".webp"))
+
+        image.image_mime_type == "image/webp" and image.image_is_animated ->
+          Enum.reject(generated, &(&1 in ["large.webp", "tall.webp", "medium.webp"]))
+
+        true ->
+          generated
+      end
+
     full = ["full.#{image.image_format}"]
 
     generated ++ full

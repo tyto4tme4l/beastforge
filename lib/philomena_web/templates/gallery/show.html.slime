@@ -55,7 +55,7 @@ elixir:
         ' , last updated
         => pretty_time(@gallery.updated_at)
         ' (created
-        = pretty_time(@gallery.updated_at)
+        = pretty_time(@gallery.created_at)
         ' )
 
     .block__content.flex.js-imagelist-info
@@ -68,7 +68,7 @@ elixir:
           = @gallery.spoiler_warning
 
         = if @gallery.description not in [nil, ""] do
-          p = @gallery.description
+          .communication__body__text = PhilomenaWeb.MarkdownRenderer.render_one(%{body: @gallery.description}, @conn)
 
     .block__content.hidden#gallery-rearrange-info
       .block.block--fixed.block--primary
