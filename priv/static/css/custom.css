@@ -221,3 +221,8 @@ input.video-zoom-checkbox:checked ~ .image-target video {
   grid-row: 1 / 1;
   grid-column: 1 / 1;
 }
+
+/* Copy tags button in image Tags header */
+.block__header__buttons .js-copy-tags {
+  cursor: pointer;
+}

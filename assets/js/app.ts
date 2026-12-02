@@ -36,6 +36,7 @@ import { hideStaffTools } from './staffhider';
 import { pollOptionCreator } from './poll';
 import { warnAboutPMs } from './pmwarning';
 import { imageSourcesCreator } from './sources';
+import { setupCopyTags } from './copy_tags';
 
 whenReady(
   loadBooruData,
@@ -66,6 +67,7 @@ whenReady(
   hideStaffTools,
   pollOptionCreator,
   warnAboutPMs,
+  setupCopyTags,
   imageSourcesCreator,
 );
 

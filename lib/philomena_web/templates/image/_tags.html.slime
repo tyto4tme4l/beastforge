@@ -61,6 +61,10 @@
         i.fas.fa-tag>
         ' Tags
       .block__header__buttons
+        = if tag_input != "" do
+          a.button.button--inline.js-copy-tags role="button" tabindex="0" data-tags=tag_input title="Copy tags as plain text"
+            i.fas.fa-copy>
+            span.js-copy-tags-label Copy
         a.button.button--inline.js-tag-sauce-toggle#edit-tags data-click-toggle=".tagsauce, .js-imageform" data-click-focus=".js-taginput-plain:not(.hidden), .js-taginput-input" title="Edit tags" accessKey="t"
           i.fas.fa-edit>
           ' Edit
