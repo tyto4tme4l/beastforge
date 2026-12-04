@@ -52,10 +52,11 @@ defmodule Philomena.DuplicateReports do
   importer throughput and prevent CPU starvation at scale.
   Exact duplicates are still 100% prevented by SHA-512 checksums.
   """
+  """
   def generate_reports(_source) do
     []
   end
-
+  """
   
   def generate_reports(source) do
     source = Repo.preload(source, :intensity)
