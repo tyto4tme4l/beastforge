@@ -29,13 +29,11 @@ defmodule Philomena.Images.TagDiffer do
       new_set
       |> Map.drop(Map.keys(old_set))
 
-    implied_set =
+    added_and_implied_set =
       added_set
-      |> Enum.flat_map(fn {_k, v} -> v.implied_tags end)
-      |> List.flatten()
+      |> Map.values()
+      |> Philomena.Tags.expand_implications()
       |> to_set()
-
-    added_and_implied_set = Map.merge(added_set, implied_set)
 
     oc_set =
       added_and_implied_set

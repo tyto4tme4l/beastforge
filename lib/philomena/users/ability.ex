@@ -122,6 +122,7 @@ defimpl Canada.Can, for: Philomena.Users.User do
 
   # Edit tags
   def can?(%User{role: "moderator"}, :edit, %Tag{}), do: true
+  def can?(%User{role: "moderator"}, :rename, %Tag{}), do: true
 
   # Award badges
   def can?(%User{role: "moderator"}, _action, %Award{}), do: true

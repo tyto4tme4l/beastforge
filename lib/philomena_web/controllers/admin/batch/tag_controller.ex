@@ -29,7 +29,7 @@ defmodule PhilomenaWeb.Admin.Batch.TagController do
       |> preload([:implied_tags, aliased_tag: :implied_tags])
       |> Repo.all()
       |> Enum.map(&(&1.aliased_tag || &1))
-      |> Enum.flat_map(&[&1 | &1.implied_tags])
+      |> Philomena.Tags.expand_implications()
 
     removed_tags =
       Tag

@@ -29,7 +29,7 @@ html lang="en"
       script type="module" src="http://#{@conn.host}:5173/@vite/client"
       script type="module" src="http://#{@conn.host}:5173/js/app.ts"
     - else
-      script type="text/javascript" src=~p"/js/app.js?v=8" async="async"
+      script type="text/javascript" src=~p"/js/app.js?v=9" async="async"
     = render PhilomenaWeb.LayoutView, "_opengraph.html", assigns
   body data-theme=theme_name(@current_user) data-vite-reload=to_string(vite_reload?()) data-hide-staff-tools=hide_staff_tools_attribute(@conn)
     = render PhilomenaWeb.LayoutView, "_burger.html", assigns

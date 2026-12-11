@@ -114,11 +114,58 @@ defmodule Philomena.Tags.Tag do
     |> validate_required([])
   end
 
-  def changeset(tag, attrs, implied_tags) do
+  def changeset(tag, attrs, implied_tags, opts \\ []) do
+    allow_rename? = Keyword.get(opts, :allow_rename, false)
+
+    {attrs, cast_fields} =
+      if allow_rename? and Map.has_key?(attrs, "name") do
+        cleaned_name = clean_tag_name(to_string(attrs["name"]))
+        {Map.put(attrs, "name", cleaned_name), [:name, :category, :description, :short_description, :mod_notes]}
+      else
+        {attrs, [:category, :description, :short_description, :mod_notes]}
+      end
+
     tag
-    |> cast(attrs, [:category, :description, :short_description, :mod_notes])
+    |> cast(attrs, cast_fields)
+    |> maybe_apply_rename(allow_rename?)
     |> put_assoc(:implied_tags, implied_tags)
     |> validate_required([])
+  end
+
+  defp maybe_apply_rename(changeset, false), do: changeset
+
+  defp maybe_apply_rename(changeset, true) do
+    changeset =
+      changeset
+      |> validate_required([:name])
+      |> validate_length(:name, max: @name_length_limit, count: :bytes)
+      |> check_constraint(:name,
+        name: :tags_name_length_check,
+        message: "should be at most #{@name_length_limit} byte(s)"
+      )
+      |> unique_constraint(:name, name: :index_tags_on_name)
+      |> unique_constraint(:slug, name: :index_tags_on_slug)
+
+    case get_change(changeset, :name) do
+      nil ->
+        changeset
+
+      _new_name ->
+        changeset
+        |> put_slug()
+        |> put_name_and_namespace()
+        |> maybe_put_namespace_category()
+    end
+  end
+
+  defp maybe_put_namespace_category(changeset) do
+    with new_ns when not is_nil(new_ns) <- get_change(changeset, :namespace),
+         nil <- get_change(changeset, :category),
+         category when not is_nil(category) <- @namespace_categories[new_ns] do
+      change(changeset, category: category)
+    else
+      _ -> changeset
+    end
   end
 
   def image_changeset(tag, attrs) do

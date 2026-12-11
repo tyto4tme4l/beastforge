@@ -93,11 +93,16 @@ defmodule PhilomenaWeb.TagController do
   end
 
   def update(conn, %{"tag" => tag_params}) do
-    case Tags.update_tag(conn.assigns.tag, tag_params) do
+    allow_rename? = Canada.Can.can?(conn.assigns.current_user, :rename, conn.assigns.tag)
+
+    case Tags.update_tag(conn.assigns.tag, tag_params, allow_rename: allow_rename?) do
       {:ok, tag} ->
         conn
         |> put_flash(:info, "Tag successfully updated.")
-        |> moderation_log(details: &log_details/2, data: tag)
+        |> moderation_log(
+          details: &log_details/2,
+          data: %{tag: tag, old_name: conn.assigns.tag.name}
+        )
         |> redirect(to: ~p"/tags/#{tag}")
 
       {:error, changeset} ->
@@ -169,6 +174,15 @@ defmodule PhilomenaWeb.TagController do
         |> halt()
     end
   end
+
+  defp log_details(:update, %{tag: tag, old_name: old_name}) when tag.name != old_name do
+    %{
+      body: "Renamed tag '#{old_name}' to '#{tag.name}'",
+      subject_path: ~p"/tags/#{tag}"
+    }
+  end
+
+  defp log_details(:update, %{tag: tag}), do: log_details(:update, tag)
 
   defp log_details(action, tag) do
     body =

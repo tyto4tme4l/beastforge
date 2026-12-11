@@ -237,7 +237,7 @@ defmodule Philomena.Tags do
       {:error, %Ecto.Changeset{}}
 
   """
-  def update_tag(%Tag{} = tag, attrs) do
+  def update_tag(%Tag{} = tag, attrs, opts \\ []) do
     tag_input = Tag.parse_tag_list(attrs["implied_tag_list"])
 
     implied_tags =
@@ -246,7 +246,7 @@ defmodule Philomena.Tags do
       |> Repo.all()
 
     tag
-    |> Tag.changeset(attrs, implied_tags)
+    |> Tag.changeset(attrs, implied_tags, opts)
     |> Repo.update()
     |> reindex_after_update(tag)
   end
@@ -254,8 +254,26 @@ defmodule Philomena.Tags do
   defp reindex_after_update(result, old_tag) do
     case result do
       {:ok, tag} ->
-        if tag.category != old_tag.category do
+        renamed? = tag.name != old_tag.name
+
+        if renamed? or tag.category != old_tag.category do
           reindex_tag_images(tag)
+
+          if renamed? and not is_nil(tag.aliased_tag_id) do
+            reindex_tag_images(%Tag{id: tag.aliased_tag_id})
+          end
+        end
+
+        if renamed? do
+          related = Repo.preload(old_tag, [:aliases, :implied_tags, :implied_by_tags])
+
+          related_tags =
+            (related.aliases ++ related.implied_tags ++ related.implied_by_tags)
+            |> Enum.uniq_by(& &1.id)
+
+          if related_tags != [] do
+            reindex_tags(related_tags)
+          end
         end
 
         reindex_tag(tag)
@@ -264,6 +282,40 @@ defmodule Philomena.Tags do
       error ->
         error
     end
+  end
+
+  @doc """
+  Expands a list of tags to include their full chain of implied tags
+  (for example: fox -> canine -> canid), safely stopping if there is a loop.
+  """
+  def expand_implications([]), do: []
+
+  def expand_implications(tags) when is_list(tags) do
+    seed_ids =
+      tags
+      |> Enum.map(& &1.id)
+      |> Enum.uniq()
+
+    sql = """
+    WITH RECURSIVE chain AS (
+      SELECT COALESCE(aliased_tag_id, id) AS id
+      FROM tags
+      WHERE id = ANY($1::bigint[])
+      UNION
+      SELECT COALESCE(t.aliased_tag_id, ti.implied_tag_id) AS id
+      FROM chain c
+      JOIN tags_implied_tags ti ON ti.tag_id = c.id
+      JOIN tags t ON t.id = ti.implied_tag_id
+    )
+    SELECT id FROM chain
+    """
+
+    %{rows: rows} = Repo.query!(sql, [seed_ids])
+    all_ids = Enum.map(rows, fn [id] -> id end)
+
+    Tag
+    |> where([t], t.id in ^all_ids)
+    |> Repo.all()
   end
 
   @doc """
