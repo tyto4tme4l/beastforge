@@ -133,7 +133,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.9'
+          cpus: '0.75'
           memory: 8gb
           pids: 8192
 

@@ -102,7 +102,7 @@ declare global {
 }
 
 export const hiddenTagPath = '/images/tagblocked.svg';
-export const tagsVersion = 6;
+export const tagsVersion = 7;
 
 /**
  * Store a tag locally, marking the retrieval time

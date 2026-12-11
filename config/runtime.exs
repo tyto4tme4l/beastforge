@@ -62,10 +62,10 @@ config :philomena,
 config :exq,
   host: System.get_env("REDIS_HOST", "localhost"),
   queues: [
-    {"videos", 2},
-    {"images", 4},
+    {"videos", 1},
+    {"images", 2},
     {"indexing", 2},
-    {"notifications", 2}
+    {"notifications", 1}
   ]
 
 if is_nil(System.get_env("START_WORKER")) do
