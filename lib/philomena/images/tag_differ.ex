@@ -37,7 +37,7 @@ defmodule Philomena.Images.TagDiffer do
 
     oc_set =
       added_and_implied_set
-      |> Enum.filter(fn {_k, v} -> v.namespace == "oc" end)
+      |> Enum.filter(fn {_k, v} -> v.namespace == "oc" or String.starts_with?(v.name, "oc:") end)
       |> get_oc_tag()
 
     added_and_implied_set

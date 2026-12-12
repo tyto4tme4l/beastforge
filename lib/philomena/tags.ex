@@ -319,6 +319,30 @@ defmodule Philomena.Tags do
   end
 
   @doc """
+  If any tag in the list is in the `oc` namespace (or starts with `oc:`),
+  ensures the `oc` tag itself is included in the list.
+  """
+  def with_oc_tag([]), do: []
+
+  def with_oc_tag(tags) when is_list(tags) do
+    has_oc_namespace? =
+      Enum.any?(tags, fn t ->
+        t.namespace == "oc" or String.starts_with?(t.name, "oc:")
+      end)
+
+    already_has_oc? = Enum.any?(tags, &(&1.name == "oc"))
+
+    if has_oc_namespace? and not already_has_oc? do
+      case Repo.get_by(Tag, name: "oc") do
+        nil -> tags
+        oc_tag -> [oc_tag | tags]
+      end
+    else
+      tags
+    end
+  end
+
+  @doc """
   Updates a tag's associated image.
 
   Takes a tag and image upload attributes, analyzes the upload,
@@ -486,15 +510,25 @@ defmodule Philomena.Tags do
     array_replace(filters_spoilered, :spoilered_tag_ids, tag.id, target_tag.id)
     array_replace(users_watching, :watched_tag_ids, tag.id, target_tag.id)
 
-    # Create taggings with the new tag ID on images where the old tag ID is used.
-    retag_query =
-      from i in Image,
-        inner_join: it in Tagging,
-        on: it.image_id == i.id,
-        select: %{image_id: i.id, tag_id: ^target_tag.id},
-        where: it.tag_id == ^tag.id
+    extra_tags =
+      [target_tag]
+      |> expand_implications()
+      |> with_oc_tag()
+      |> Enum.reject(&(&1.id == target_tag.id))
 
-    Repo.insert_all(Tagging, retag_query, on_conflict: :nothing)
+    extra_tag_ids = Enum.map(extra_tags, & &1.id)
+
+    # Create taggings with the new tag ID (plus any implied tags / "oc") on images where the old tag ID is used.
+    for new_tag_id <- [target_tag.id | extra_tag_ids] do
+      retag_query =
+        from i in Image,
+          inner_join: it in Tagging,
+          on: it.image_id == i.id,
+          select: %{image_id: i.id, tag_id: ^new_tag_id},
+          where: it.tag_id == ^tag.id
+
+      Repo.insert_all(Tagging, retag_query, on_conflict: :nothing)
+    end
 
     # Delete taggings on the source tag
     Tagging
@@ -520,6 +554,19 @@ defmodule Philomena.Tags do
     |> Repo.update_all(
       set: [images_count: 0, aliased_tag_id: target_tag.id, updated_at: DateTime.utc_now()]
     )
+
+    # Recount any extra implied / "oc" tags that were also added
+    for extra_id <- extra_tag_ids do
+      cnt =
+        Image
+        |> join(:inner, [i], _ in assoc(i, :tags))
+        |> where([i, t], i.hidden_from_users == false and t.id == ^extra_id)
+        |> Repo.aggregate(:count, :id)
+
+      Tag
+      |> where(id: ^extra_id)
+      |> Repo.update_all(set: [images_count: cnt])
+    end
 
     # Finally, reindex
     reindex_tag_images(target_tag)

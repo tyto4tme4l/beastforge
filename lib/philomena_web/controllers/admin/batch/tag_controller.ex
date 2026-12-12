@@ -30,6 +30,7 @@ defmodule PhilomenaWeb.Admin.Batch.TagController do
       |> Repo.all()
       |> Enum.map(&(&1.aliased_tag || &1))
       |> Philomena.Tags.expand_implications()
+      |> Philomena.Tags.with_oc_tag()
 
     removed_tags =
       Tag
