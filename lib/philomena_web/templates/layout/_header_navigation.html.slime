@@ -42,6 +42,10 @@
     .dropdown__content
       a.header__link href="/pages/main-hub"
         | Start Here
+      a.header__link href="/pages/quick-start"
+        | Quick Start Guide
+      a.header__link href="/pages/migration-guide"
+        | Blep/Floofgens Migration Guide
       a.header__link href="/pages/markdown"
         | Markdown Syntax
       a.header__link href="/pages/tags"
