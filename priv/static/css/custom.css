@@ -226,3 +226,18 @@ input.video-zoom-checkbox:checked ~ .image-target video {
 .block__header__buttons .js-copy-tags {
   cursor: pointer;
 }
+
+/* Keep broken/loading thumbnails inside the 150x150 Duplicate Reports box */
+.dupe-report-list--image-container,
+.dr__image-cell .image-container {
+  overflow: hidden;
+  max-width: 150px;
+  max-height: 150px;
+}
+
+.dr__image-cell .image-container img {
+  display: block;
+  max-width: 150px;
+  max-height: 150px;
+  overflow: hidden;
+}

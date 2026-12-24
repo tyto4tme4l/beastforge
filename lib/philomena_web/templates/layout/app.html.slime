@@ -23,7 +23,7 @@ html lang="en"
     link rel="icon" href="/favicon.svg" type="image/svg+xml"
     link rel="search" type="application/opensearchdescription+xml" title="BeastForge" href="/opensearch.xml"
     = csrf_meta_tag()
-    link rel="stylesheet" href="/css/custom.css?v=17"
+    link rel="stylesheet" href="/css/custom.css?v=18"
 
     = vite_hmr? do
       script type="module" src="http://#{@conn.host}:5173/@vite/client"

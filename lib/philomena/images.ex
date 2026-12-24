@@ -1055,8 +1055,16 @@ defmodule Philomena.Images do
          reports: {_, reports},
          galleries: {_, gallery_ids}
        } = result} ->
-        spawn(fn ->
+
+        try do
           Thumbnailer.hide_thumbnails(image, image.hidden_image_key)
+        rescue
+          e ->
+            require Logger
+            Logger.error("hide_thumbnails failed for image ##{image.id}: #{inspect(e)}")
+        end
+
+        spawn(fn ->
           purge_files(image, image.hidden_image_key)
         end)
 
