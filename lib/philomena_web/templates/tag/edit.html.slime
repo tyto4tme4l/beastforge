@@ -3,6 +3,8 @@ h1 Editing Tag
 p = link "Edit image", to: ~p"/tags/#{@tag}/image/edit"
 = if can?(@conn, :alias, @tag) do
   p = link "Edit aliases", to: ~p"/tags/#{@tag}/alias/edit"
+  = if @tag.name != "oc" and @tag.namespace != "oc" and not String.starts_with?(@tag.name, "oc:") and is_nil(@tag.aliased_tag_id) do
+    = button_to "Alias to oc:#{@tag.name}", ~p"/tags/#{@tag}/alias_to_oc", method: "post", class: "button", data: [confirm: "Create 'oc:#{@tag.name}' (if needed) and alias '#{@tag.name}' to it?", disable_with: raw("Aliasing&hellip;")]
 
 = form_for @changeset, ~p"/tags/#{@tag}", [class: "form"], fn f ->
   = if @changeset.action do

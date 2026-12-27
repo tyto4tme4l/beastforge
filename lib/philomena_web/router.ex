@@ -443,6 +443,7 @@ defmodule PhilomenaWeb.Router do
       resources "/image", Tag.ImageController, only: [:edit, :update, :delete], singleton: true
       resources "/alias", Tag.AliasController, only: [:edit, :update, :delete], singleton: true
       resources "/reindex", Tag.ReindexController, only: [:create], singleton: true
+      post "/alias_to_oc", Tag.AliasController, :alias_to_oc
     end
 
     resources "/tag_changes/revert", TagChange.RevertController,

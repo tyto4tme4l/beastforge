@@ -4,7 +4,7 @@ defmodule PhilomenaWeb.Tag.AliasController do
   alias Philomena.Tags.Tag
   alias Philomena.Tags
 
-  plug PhilomenaWeb.CanaryMapPlug, edit: :alias, update: :alias, delete: :alias
+  plug PhilomenaWeb.CanaryMapPlug, edit: :alias, update: :alias, delete: :alias, alias_to_oc: :alias
 
   plug :load_and_authorize_resource,
     model: Tag,
@@ -40,10 +40,55 @@ defmodule PhilomenaWeb.Tag.AliasController do
     |> redirect(to: ~p"/tags/#{tag}")
   end
 
+  def alias_to_oc(conn, _params) do
+    tag = conn.assigns.tag
+
+    cond do
+      tag.name == "oc" or tag.namespace == "oc" or String.starts_with?(tag.name, "oc:") ->
+        conn
+        |> put_flash(:error, "This tag is already an OC tag.")
+        |> redirect(to: ~p"/tags/#{tag}/edit")
+
+      not is_nil(tag.aliased_tag_id) ->
+        conn
+        |> put_flash(:error, "This tag is already aliased.")
+        |> redirect(to: ~p"/tags/#{tag}/edit")
+
+      true ->
+        target_name = Tag.clean_tag_name("oc:" <> tag.name)
+
+        target_result =
+          case Tags.get_tag_by_name(target_name) do
+            nil -> Tags.create_tag(%{name: target_name})
+            existing -> {:ok, existing}
+          end
+
+        with {:ok, target_tag} <- target_result,
+             {:ok, aliased_tag} <- Tags.alias_tag(tag, %{"target_tag" => target_tag.name}) do
+          conn
+          |> put_flash(:info, "Queued alias: '#{aliased_tag.name}' -> '#{target_tag.name}'.")
+          |> moderation_log(details: &log_details/2, data: aliased_tag)
+          |> redirect(to: ~p"/tags/#{target_tag}")
+        else
+          {:error, changeset} ->
+            conn
+            |> put_flash(:error, "Could not alias to OC tag: #{format_changeset_errors(changeset)}")
+            |> redirect(to: ~p"/tags/#{tag}/edit")
+        end
+    end
+  end
+
+  defp format_changeset_errors(changeset) do
+    Enum.map_join(changeset.errors, ", ", fn {field, {msg, _opts}} ->
+      "#{field} #{msg}"
+    end)
+  end
+
   defp log_details(action, tag) do
     body =
       case action do
         :update -> "Aliased tag '#{tag.name}' into '#{tag.aliased_tag.name}'"
+        :alias_to_oc -> "Aliased tag '#{tag.name}' into '#{tag.aliased_tag.name}'"
         :delete -> "Dealiased tag '#{tag.name}'"
       end
 
