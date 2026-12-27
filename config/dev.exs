@@ -1,7 +1,7 @@
 import Config
 
 # Configure your database
-config :philomena, Philomena.Repo, show_sensitive_data_on_connection_error: true
+config :philomena, Philomena.Repo, show_sensitive_data_on_connection_error: false
 
 # For development, we disable any cache and enable
 # debugging and code reloading.
@@ -12,31 +12,31 @@ config :philomena, Philomena.Repo, show_sensitive_data_on_connection_error: true
 config :philomena, PhilomenaWeb.Endpoint,
   http: [port: 4000],
   debug_errors: false,
-  code_reloader: true,
+  code_reloader: false,
   check_origin: false,
   watchers: [
-    node: [
-      "watch.js",
-      "node_modules/vite/bin/vite.js",
-      "--mode",
-      "development",
-      "--host",
-      "0.0.0.0",
-      "--config",
-      "vite.config.ts",
-      cd: Path.expand("../assets", __DIR__)
-    ],
-    node: [
-      "watch.js",
-      "node_modules/vite/bin/vite.js",
-      "build",
-      "--mode",
-      "development",
-      "--watch",
-      "--config",
-      "vite.config.ts",
-      cd: Path.expand("../assets", __DIR__)
-    ]
+#    node: [
+#      "watch.js",
+#      "node_modules/vite/bin/vite.js",
+#      "--mode",
+#      "development",
+#      "--host",
+#      "0.0.0.0",
+#      "--config",
+#      "vite.config.ts",
+#      cd: Path.expand("../assets", __DIR__)
+#    ],
+#    node: [
+#      "watch.js",
+#      "node_modules/vite/bin/vite.js",
+#      "build",
+#      "--mode",
+#      "development",
+#      "--watch",
+#      "--config",
+#      "vite.config.ts",
+#      cd: Path.expand("../assets", __DIR__)
+#    ]
   ]
 
 # ## SSL Support
@@ -64,15 +64,15 @@ config :philomena, PhilomenaWeb.Endpoint,
 # different ports.
 
 # Watch static and templates for browser reloading.
-config :philomena, PhilomenaWeb.Endpoint,
-  live_reload: [
-    patterns: [
-      ~r"priv/static/.*(js|css|png|jpeg|jpg|gif|svg)$",
-      ~r"priv/gettext/.*(po)$",
-      ~r"lib/philomena_web/{live,views}/.*(ex)$",
-      ~r"lib/philomena_web/templates/.*(eex|slim|slime)$"
-    ]
-  ]
+#config :philomena, PhilomenaWeb.Endpoint,
+#  live_reload: [
+#    patterns: [
+#      ~r"priv/static/.*(js|css|png|jpeg|jpg|gif|svg)$",
+#      ~r"priv/gettext/.*(po)$",
+#      ~r"lib/philomena_web/{live,views}/.*(ex)$",
+#      ~r"lib/philomena_web/templates/.*(eex|slim|slime)$"
+#    ]
+#  ]
 
 # Disable Pwned Passwords API check in development
 config :philomena, pwned_passwords: false
@@ -92,4 +92,5 @@ config :logger, level: :info
 config :phoenix, :stacktrace_depth, 20
 
 # Initialize plugs at runtime for faster development compilation
-config :phoenix, :plug_init_mode, :runtime
+# Changed on 27.12.2026 from "runtime" to "compile" to save a bit of processing power
+config :phoenix, :plug_init_mode, :compile
